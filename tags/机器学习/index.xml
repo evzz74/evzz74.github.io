@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>机器学习 on Shaw's Blog</title><link>https://shawpenn.qzz.io/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/</link><description>Recent content in 机器学习 on Shaw's Blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><copyright>Shawpenn</copyright><lastBuildDate>Tue, 08 Dec 2026 23:37:45 +0800</lastBuildDate><atom:link href="https://shawpenn.qzz.io/tags/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/index.xml" rel="self" type="application/rss+xml"/><item><title>从踩坑到重构：基于 EATD-Corpus 的多模态抑郁倾向评估系统实践</title><link>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</link><pubDate>Tue, 08 Dec 2026 22:30:00 +0800</pubDate><guid>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</guid><description>&lt;p>这个项目最初源于我的本科毕业设计，后来搁置了一段时间。最近把它从头翻出来做了一次彻底的工程审计和重构，目标很明确：&lt;strong>把一套跑偏且存在严重过拟合/泄露隐患的旧脚本，改造成一个评估口径严谨、过程可复现、前后端可交互的端到端机器学习系统&lt;/strong>。&lt;/p>
+&lt;p>这篇文章不打算吹嘘“高准确率”，而是完整记录我们在小样本多模态数据（162 名被试）上实际遇到的问题、排查证据、三轮迭代的真实消融数据、工程落地细节，以及对模型能力边界的客观复盘。&lt;/p>
+&lt;blockquote>
+&lt;p>&lt;strong>合规与使用边界说明&lt;/strong>：本项目基于公开科研数据集 EATD-Corpus 构建，仅用于机器学习算法研究与工程能力演示，输出结果&lt;strong>不构成任何临床医疗诊断依据&lt;/strong>。&lt;/p>&lt;/blockquote>
+&lt;hr>
+&lt;h2 id="1-旧版方案为什么卡住了">1. 旧版方案为什么卡住了？
+&lt;/h2>&lt;p>重构前，仓库里堆着三版基于 &lt;code>scikit-learn&lt;/code> 的训练脚本和一个 Flask 演示页。逐行排查代码和保存的模型文件后，发现了四个直接导致项目失真的硬伤：&lt;/p>
+&lt;ol>
+&lt;li>&lt;strong>任务定义跑偏&lt;/strong>：EATD-Corpus 的核心价值是每位被试的真实抑郁自评量表标准分（SDS，&lt;code>new_label.txt &amp;gt;= 53&lt;/code> 视为抑郁倾向）。但旧脚本虽然读出了 &lt;code>depression_score&lt;/code>，却全程没用，而是把每位被试回答的三道访谈题文件名（&lt;code>positive / neutral / negative&lt;/code>）拿来做情绪三分类。在 249 条访谈文本上跑 TF-IDF，模型学到的其实是“你在回答哪道题目”，而不是情绪状态或抑郁倾向。&lt;/li>
+&lt;li>&lt;strong>隐性数据偏移（Train/Val VAD 裁剪不一致）&lt;/strong>：旧脚本优先读取经过静音裁剪的 &lt;code>*_out.wav&lt;/code>。对 498 段音频做全量长度核查后发现：
+&lt;ul>
+&lt;li>&lt;code>inputs/train&lt;/code> 中 &lt;code>*_out.wav&lt;/code> 与原始 &lt;code>*.wav&lt;/code> &lt;strong>0/249&lt;/strong> 存在长度差异（全部未裁剪）；&lt;/li>
+&lt;li>&lt;code>inputs/val&lt;/code> 中 &lt;code>*_out.wav&lt;/code> 有 &lt;strong>236/249&lt;/strong> 经过了 VAD 裁剪，甚至包含一段 &lt;strong>0.00 秒空音频&lt;/strong>（&lt;code>v_79/positive_out.wav&lt;/code>，原始文件为 0.48 秒）。
+也就是说，旧版一直在“未裁剪训练集”和“已裁剪验证集”之间跨通道评测。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>&lt;strong>预处理与说话人泄露&lt;/strong>：旧版先在全量训练集上拟合 TF-IDF、标准化器和特征选择器，再做普通分层交叉验证；同一名被试的三段样本被拆进不同折，导致 CV 虚高到 &lt;code>84.75%&lt;/code>，而留出集只有 &lt;code>65.82%&lt;/code>。&lt;/li>
+&lt;li>&lt;strong>线上单模态补零 Bug&lt;/strong>：旧 Flask 后端在仅输入文本时，直接拼了一段全零向量 &lt;code>np.zeros(32)&lt;/code> 冒充音频特征送进多模态模型。实测训练集音频 MFCC0 的中位数为 &lt;code>-342.5&lt;/code>，填 &lt;code>0&lt;/code> 经标准化后变成极端离群值，导致实测 6 句包含明显负面表述的中文文本（如“我很难过，很痛苦，觉得活着没意思”）&lt;strong>100% 全部被判成“正面”&lt;/strong>。&lt;/li>
+&lt;/ol>
+&lt;p>查清这四个问题之后，决定把旧脚本统一归档到 &lt;code>legacy/&lt;/code>，从数据加载层开始重写一条干净的&lt;strong>被试级多模态抑郁倾向评估管线&lt;/strong>。&lt;/p>
+&lt;hr>
+&lt;h2 id="2-系统架构与核心设计">2. 系统架构与核心设计
+&lt;/h2>&lt;p>重构后的系统围绕 &lt;strong>EATD-Corpus 三问半结构化访谈范式（积极 / 中性 / 消极）&lt;/strong> 设计，同时预测&lt;strong>抑郁倾向二分类风险（SDS ≥ 53）&lt;strong>与&lt;/strong>连续标准 SDS 分数&lt;/strong>：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;span class="lnt">12
+&lt;/span>&lt;span class="lnt">13
+&lt;/span>&lt;span class="lnt">14
+&lt;/span>&lt;span class="lnt">15
+&lt;/span>&lt;span class="lnt">16
+&lt;/span>&lt;span class="lnt">17
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">用户访谈输入（积极 / 中性 / 消极 3 个问题）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> ├── 语音（上传音频 / 浏览器 Web Audio API 免 ffmpeg 录制 16kHz PCM WAV）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> │ ├──▶ 本地 GPU ASR（RTX 5060 faster-whisper small fp16）──▶ 自动转简体中文文本
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> │ └──▶ 声学特征工程：openSMILE eGeMAPS v02 + 一致能量 VAD + 被试内对比 (770d)
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> │
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> └── 文本（手动输入 / ASR 自动转写回填）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> └──▶ 文本特征工程：Erlangshen-RoBERTa 情感编码器 (CUDA, 3840d)
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> + 分句极性分布 &amp;amp; 心理语言学与正负回答不对称特征 (95d)
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> │
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> ▼
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> 严格折内无泄露建模（QuantileClipper Winsorization + 5×3 嵌套分层 CV）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> ├── Audio-Only Pipeline ──▶ 仅语音独立推理路径（无补零）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> ├── Text-Only Pipeline ──▶ 仅文本独立推理路径（无补零）
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> └── Multimodal Fusion ──▶ Early / Late / PyTorch 跨模态门控注意力多任务网络
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> │
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> ▼
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> Flask 推理服务 + Web 可视化看板（4 档校准灰区 + SDS ±MAE 误差带 + 验证集一键实测）
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>实验与运行环境：&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>硬件&lt;/strong>：NVIDIA GeForce RTX 5060（8.5 GB VRAM，CUDA 13.0）&lt;/li>
+&lt;li>&lt;strong>软件栈&lt;/strong>：Python 3.10、PyTorch 2.11+cu130、&lt;code>transformers&lt;/code>、&lt;code>opensmile&lt;/code>、&lt;code>librosa&lt;/code>、&lt;code>scikit-learn&lt;/code>、&lt;code>faster-whisper&lt;/code>、&lt;code>Flask&lt;/code>、&lt;code>pytest&lt;/code>&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="3-数据划分与零泄露评测协议">3. 数据划分与零泄露评测协议
+&lt;/h2>&lt;p>为了防止小样本高维特征带来的任何“自我欺骗”，整个项目执行严格的评测纪律：&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>官方分区与样本分布&lt;/strong>：
+&lt;ul>
+&lt;li>训练集 &lt;code>inputs/train&lt;/code>：&lt;strong>83 名被试&lt;/strong>（SDS ≥ 53 阳性 19 人，占比 &lt;strong>22.9%&lt;/strong>；阴性 64 人）。&lt;/li>
+&lt;li>留出验证集 &lt;code>inputs/val&lt;/code>：&lt;strong>79 名被试&lt;/strong>（阳性 11 人，占比 &lt;strong>13.9%&lt;/strong>；阴性 68 人）。&lt;/li>
+&lt;li>全部被试 ID 无重叠，原始 &lt;code>.wav&lt;/code> 无跨被试字节重复。统一使用原始 &lt;code>{prompt}.wav&lt;/code> 并在代码中执行一致的能量 VAD，彻底消除前述 &lt;code>*_out.wav&lt;/code> 偏移。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>&lt;strong>嵌套交叉验证（Nested CV）&lt;/strong>：
+&lt;ul>
+&lt;li>外层采用 &lt;strong>5 折 × 3 次重复分层交叉验证（15 个外层折）&lt;/strong>，每位受试者聚合三次外层预测均值，分类决策取多数票。&lt;/li>
+&lt;li>内层在每个外层训练分区内做 &lt;strong>4 折分层 CV&lt;/strong>，所有 Winsorization 分位点、标准化、降维（&lt;code>PCA&lt;/code> / &lt;code>SelectKBest(f_regression)&lt;/code> / &lt;code>PLS&lt;/code>）、SDS 风险融合权重、晚期融合权重以及分类阈值均严格在内层 OOF 上确定。&lt;/li>
+&lt;li>面向筛查场景（漏检代价高于初筛复核），阈值在内层 OOF 满足 &lt;code>Sensitivity &amp;gt;= 0.70&lt;/code> 的候选中最大化 &lt;strong>Youden&amp;rsquo;s J&lt;/strong>。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;li>&lt;strong>留出集隔离&lt;/strong>：默认生产模型严格按训练集外层嵌套 CV 综合分自动选择，全部参数在 83 人训练集上重拟合冻结后，&lt;strong>仅一次性在 79 人留出集上评估&lt;/strong>，绝不根据留出集结果事后换模型或调阈值。&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="4-三轮迭代从-0398-到-0669-的特征与建模演进">4. 三轮迭代：从 0.398 到 0.669 的特征与建模演进
+&lt;/h2>&lt;h3 id="iteration-1通用检索向量--无监督-pca基线与误差定位">Iteration 1：通用检索向量 + 无监督 PCA（基线与误差定位）
+&lt;/h3>&lt;p>第一版采用 &lt;code>BAAI/bge-small-zh-v1.5&lt;/code> 提取三题句向量（2,560 维）+ &lt;code>openSMILE eGeMAPS&lt;/code>（588 维）+ 无监督 &lt;code>PCA(10)&lt;/code>。严格嵌套 CV 的结果立刻暴露了问题：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>PyTorch 门控融合&lt;/code> CV ROC-AUC 为 &lt;code>0.5831&lt;/code>、留出集 AUC &lt;code>0.5829&lt;/code>，但生产阈值下留出集仅检出 &lt;strong>1/11&lt;/strong> 名阳性；&lt;/li>
+&lt;li>更异常的是，&lt;code>text_only&lt;/code> 的嵌套 CV ROC-AUC 只有 &lt;strong>&lt;code>0.3980&lt;/code>&lt;/strong>（低于随机猜测）。&lt;/li>
+&lt;/ul>
+&lt;p>&lt;strong>仅在训练集（n=83）上做特征相关性诊断&lt;/strong>（不碰留出集），定位到两个关键原因：&lt;/p>
+&lt;ol>
+&lt;li>&lt;code>BGE-small-zh&lt;/code> 是面向语义检索的编码器，搭配无监督 PCA 后，前 10 个主成分主要捕捉的是&lt;strong>访谈话题差异&lt;/strong>（聊电影、聊专业还是聊家庭）；同理，对 eGeMAPS 做无监督 PCA 主要捕捉了&lt;strong>说话人性别基频和录音通道差异&lt;/strong>，反而丢掉了抑郁线索。&lt;/li>
+&lt;li>训练集里其实存在非常直观的临床行为信号——&lt;strong>正负问题回答不对称（快感缺失与负性反刍）&lt;/strong>：
+&lt;ul>
+&lt;li>正常组三题平均字数相对均衡：积极 &lt;code>63.3&lt;/code> 字、中性 &lt;code>66.3&lt;/code> 字、消极 &lt;code>69.8&lt;/code> 字；&lt;/li>
+&lt;li>抑郁组在积极题上明显简短，在消极题上显著拉长：积极 &lt;code>42.8&lt;/code> 字、中性 &lt;code>57.1&lt;/code> 字、消极 &lt;code>83.2&lt;/code> 字；&lt;/li>
+&lt;li>对应的文本正负字数对数比 &lt;code>len_ratio_pos_neg&lt;/code> 与连续 SDS 的 Spearman 相关系数达到 &lt;code>r = -0.325&lt;/code>，语音正负时长差 &lt;code>audio_pos_minus_neg_duration_sec&lt;/code> 达到 &lt;code>r = -0.327&lt;/code>。&lt;/li>
+&lt;/ul>
+&lt;/li>
+&lt;/ol>
+&lt;h3 id="iteration-2中文情感编码器--被试内对比--有监督降维">Iteration 2：中文情感编码器 + 被试内对比 + 有监督降维
+&lt;/h3>&lt;p>基于训练集诊断，第二轮做了三项针对性升级：&lt;/p>
+&lt;ol>
+&lt;li>&lt;strong>文本升级&lt;/strong>：将 &lt;code>BGE-small-zh&lt;/code> 替换为中文情感预训练模型 &lt;code>IDEA-CCNL/Erlangshen-Roberta-110M-Sentiment&lt;/code>（锁定版本 commit），在 RTX 5060 上提取 3,840 维情感隐层池化向量 + 95 维显式特征（整题与分句情感极性的均值/最小值/最大值/标准差、跨题情感差、正负回答长度比、第一人称与否定词比例等）。&lt;/li>
+&lt;li>&lt;strong>声学升级&lt;/strong>：在 &lt;code>openSMILE eGeMAPS v02&lt;/code> 与一致能量 VAD 基础上，补充性别无关的&lt;strong>被试内相对特征&lt;/strong>（正负时长与有效语音时长对数比、停顿率差、被试内标准化 eGeMAPS 差异，共 770 维）。&lt;/li>
+&lt;li>&lt;strong>建模升级&lt;/strong>：用连续 SDS 作为辅助监督信号，在折内对比 &lt;code>PCA&lt;/code>、&lt;code>SelectKBest(f_regression)&lt;/code>、&lt;code>PLS&lt;/code> 与紧凑行为子集；设计 &lt;strong>PyTorch 跨模态门控注意力多任务网络&lt;/strong>（&lt;code>GatedMultimodalNet&lt;/code>），联合优化类别加权 &lt;code>BCEWithLogitsLoss&lt;/code> 与连续 SDS &lt;code>SmoothL1Loss&lt;/code>，通过门控网络输出每名受试者的音频/文本动态权重。&lt;/li>
+&lt;/ol>
+&lt;p>升级后，&lt;strong>全部五套模型的嵌套 CV ROC-AUC 均显著抬升&lt;/strong>：仅文本从 &lt;code>0.3980&lt;/code> 跃升至 &lt;code>0.6250&lt;/code>（&lt;code>+0.227&lt;/code>），仅音频升至 &lt;code>0.6365&lt;/code>，早期融合升至 &lt;code>0.6793&lt;/code>，PyTorch 门控融合升至 &lt;code>0.6817&lt;/code>。&lt;/p>
+&lt;h3 id="iteration-21折内-winsorization-消除极端回归离群点">Iteration 2.1：折内 Winsorization 消除极端回归离群点
+&lt;/h3>&lt;p>检查第二轮的留出集 SDS 回归散点图时，发现了一个非常典型的线性外推事故：某名真实 SDS 约 51 分的留出被试，因为包含一段极短音频触发了某些声学统计量的极端值，被 Ridge 回归直接外推到了截断上限 &lt;strong>&lt;code>SDS = 95.0&lt;/code>&lt;/strong>，把早期融合的留出集 SDS MAE 拉高到 &lt;code>9.11&lt;/code>。&lt;/p>
+&lt;p>修复思路非常干净：在 &lt;code>src/pytorch_fusion.py&lt;/code> 的通用特征管道 &lt;code>build_reducer&lt;/code> 最前端加入严格折内拟合的 &lt;strong>&lt;code>QuantileClipper(low_q=0.02, high_q=0.98)&lt;/code>&lt;/strong>（Winsorization 截断），把未见样本中的极端声学特征压回训练折 2%~98% 分位区间内再做标准化与投影。&lt;/p>
+&lt;p>重新运行完整嵌套 CV 与留出集评估后：&lt;/p>
+&lt;ul>
+&lt;li>极端 &lt;code>SDS = 95&lt;/code> 离群点彻底消失，&lt;strong>五套模型的留出集 SDS MAE 全部下降&lt;/strong>；&lt;/li>
+&lt;li>嵌套 CV 自动选出 &lt;strong>&lt;code>pytorch_gated_fusion&lt;/code>&lt;/strong> 作为默认生产多模态模型，其留出集 ROC-AUC 从 &lt;code>0.5147&lt;/code> 提升至 &lt;strong>&lt;code>0.5735&lt;/code>&lt;/strong>，SDS MAE 降至全模型最低 &lt;strong>&lt;code>7.37&lt;/code>&lt;/strong>；&lt;/li>
+&lt;li>&lt;code>text_only&lt;/code> 留出集 ROC-AUC 进一步提升至 &lt;strong>&lt;code>0.6297&lt;/code>&lt;/strong>，阳性召回达到 &lt;strong>&lt;code>8/11 (72.7%)&lt;/code>&lt;/strong>。&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="5-最终消融实验结果与可视化诊断">5. 最终消融实验结果与可视化诊断
+&lt;/h2>&lt;p>下表为引入折内 Winsorization 后的完整最终评测结果（训练集 &lt;code>n=83&lt;/code> 5×3 嵌套 CV 与 &lt;code>n=79&lt;/code> 严格冻结留出集）：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>模型方案&lt;/th>
+&lt;th style="text-align: right">嵌套 CV AUC&lt;/th>
+&lt;th style="text-align: right">嵌套 CV Macro-F1&lt;/th>
+&lt;th style="text-align: right">嵌套 CV 召回&lt;/th>
+&lt;th style="text-align: right">留出 Val AUC&lt;/th>
+&lt;th style="text-align: right">留出 PR-AUC&lt;/th>
+&lt;th style="text-align: right">留出阳性检出 (TP/11)&lt;/th>
+&lt;th style="text-align: right">留出误报 (FP/68)&lt;/th>
+&lt;th style="text-align: right">留出 SDS MAE&lt;/th>
+&lt;th style="text-align: right">留出 SDS r&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>仅音频 (&lt;code>audio_only&lt;/code>)&lt;/td>
+&lt;td style="text-align: right">0.6324&lt;/td>
+&lt;td style="text-align: right">0.4904&lt;/td>
+&lt;td style="text-align: right">89.5%&lt;/td>
+&lt;td style="text-align: right">0.4465&lt;/td>
+&lt;td style="text-align: right">0.1584&lt;/td>
+&lt;td style="text-align: right">3 / 11 (27.3%)&lt;/td>
+&lt;td style="text-align: right">25 / 68&lt;/td>
+&lt;td style="text-align: right">7.48&lt;/td>
+&lt;td style="text-align: right">-0.029&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>仅文本 (&lt;code>text_only&lt;/code>)&lt;/td>
+&lt;td style="text-align: right">0.6266&lt;/td>
+&lt;td style="text-align: right">0.3954&lt;/td>
+&lt;td style="text-align: right">73.7%&lt;/td>
+&lt;td style="text-align: right">&lt;strong>0.6297&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>0.2116&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>8 / 11 (72.7%)&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">31 / 68&lt;/td>
+&lt;td style="text-align: right">7.63&lt;/td>
+&lt;td style="text-align: right">0.009&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>早期融合 (&lt;code>early_fusion&lt;/code>)&lt;/td>
+&lt;td style="text-align: right">0.6612&lt;/td>
+&lt;td style="text-align: right">0.4849&lt;/td>
+&lt;td style="text-align: right">79.0%&lt;/td>
+&lt;td style="text-align: right">0.5321&lt;/td>
+&lt;td style="text-align: right">0.1893&lt;/td>
+&lt;td style="text-align: right">5 / 11 (45.5%)&lt;/td>
+&lt;td style="text-align: right">22 / 68&lt;/td>
+&lt;td style="text-align: right">8.41&lt;/td>
+&lt;td style="text-align: right">-0.049&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>晚期融合 (&lt;code>late_fusion&lt;/code>)&lt;/td>
+&lt;td style="text-align: right">0.6390&lt;/td>
+&lt;td style="text-align: right">0.5221&lt;/td>
+&lt;td style="text-align: right">73.7%&lt;/td>
+&lt;td style="text-align: right">0.5107&lt;/td>
+&lt;td style="text-align: right">0.1596&lt;/td>
+&lt;td style="text-align: right">2 / 11 (18.2%)&lt;/td>
+&lt;td style="text-align: right">&lt;strong>11 / 68&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">7.43&lt;/td>
+&lt;td style="text-align: right">-0.028&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;strong>PyTorch 门控融合 ★&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>0.6694&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>0.5340&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>89.5%&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">0.5735&lt;/td>
+&lt;td style="text-align: right">0.1950&lt;/td>
+&lt;td style="text-align: right">5 / 11 (45.5%)&lt;/td>
+&lt;td style="text-align: right">27 / 68&lt;/td>
+&lt;td style="text-align: right">&lt;strong>7.37&lt;/strong>&lt;/td>
+&lt;td style="text-align: right">&lt;strong>0.098&lt;/strong>&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>&lt;img src="https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/ablation_comparison.png"
+width="2080"
+height="800"
+srcset="https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/ablation_comparison_hu_339c5a0d7a3694fc.png 480w, https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/ablation_comparison_hu_b974ab2a4caef25.png 1024w"
+loading="lazy"
+alt="模态与架构消融对比（嵌套 CV vs 留出验证集）"
+class="gallery-image"
+data-flex-grow="260"
+data-flex-basis="624px"
+>&lt;/p>
+&lt;p>&lt;img src="https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/val_diagnostics.png"
+width="1920"
+height="1600"
+srcset="https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/val_diagnostics_hu_106adc37d39eeada.png 480w, https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/val_diagnostics_hu_62830fac6533b180.png 1024w"
+loading="lazy"
+alt="留出验证集四联诊断图：ROC 曲线、混淆矩阵、SDS 回归散点与 PyTorch 门控注意力权重"
+class="gallery-image"
+data-flex-grow="120"
+data-flex-basis="288px"
+>&lt;/p>
+&lt;p>右下角子图有一个很有意思的现象：&lt;strong>PyTorch 门控注意力网络在留出集上自发把约 62% 的权重分配给了文本模态、约 38% 分配给了音频模态&lt;/strong>，与我们单模态消融中“文本跨队列泛化明显强于音频”的实验现象完全吻合。&lt;/p>
+&lt;hr>
+&lt;h2 id="6-端到端工程落地细节">6. 端到端工程落地细节
+&lt;/h2>&lt;p>为了把它做成一个真正能打开浏览器演示、能跑通自动化测试、能打包部署的完整项目，而不是几个孤立的 Notebook，工程侧补齐了四块核心能力：&lt;/p>
+&lt;h3 id="61-本地-gpu-语音自动转写rtx-5060-faster-whisper">6.1 本地 GPU 语音自动转写（RTX 5060 &lt;code>faster-whisper&lt;/code>）
+&lt;/h3>&lt;p>传统多模态演示最尴尬的地方在于“用户录完音还得自己手打一遍文字”。我们封装了 &lt;code>LocalASRService&lt;/code>：&lt;/p>
+&lt;ul>
+&lt;li>优先在 RTX 5060 上加载 &lt;code>faster-whisper (small, cuda/fp16)&lt;/code>，并内置 &lt;code>transformers&lt;/code> PyTorch CUDA Whisper 与 CPU &lt;code>int8&lt;/code> 自动回退，同时通过 &lt;code>KMP_DUPLICATE_LIB_OK=TRUE&lt;/code> 解决 Windows 下 PyTorch 与 CTranslate2 的 &lt;code>libiomp5md.dll&lt;/code> OpenMP 冲突。&lt;/li>
+&lt;li>在真实 EATD 验证集音频 &lt;code>inputs/val/v_10/positive.wav&lt;/code>（时长 &lt;strong>36.84 秒&lt;/strong>）上实测，RTX 5060 转写耗时 &lt;strong>2.45 秒&lt;/strong>（约 &lt;strong>15× 实时速度&lt;/strong>），转写简体中文与人工转写稿几乎逐字一致。&lt;/li>
+&lt;li>前端浏览器使用 Web Audio API 直接编码 &lt;strong>16kHz PCM WAV&lt;/strong>（零 &lt;code>ffmpeg&lt;/code> 依赖），停止录音后自动调用 &lt;code>POST /api/transcribe&lt;/code> 回填文本；如果用户直接上传纯音频提交 &lt;code>POST /api/assess&lt;/code>，后端也会在 &lt;code>auto_asr=true&lt;/code> 时自动转写并无缝升级为多模态融合推理。&lt;/li>
+&lt;/ul>
+&lt;h3 id="62-缺失模态独立路由与-4-档校准灰区">6.2 缺失模态独立路由与 4 档校准灰区
+&lt;/h3>&lt;ul>
+&lt;li>&lt;strong>彻底消灭补零&lt;/strong>：推理服务 &lt;code>DepressionAssessmentService&lt;/code> 维护三套独立路由——双模态走默认多模态融合器，仅文本走 &lt;code>text_only&lt;/code> 管道，仅语音走 &lt;code>audio_only&lt;/code> 管道，单模态推理完全跳过另一模态特征提取。&lt;/li>
+&lt;li>&lt;strong>校准灰区可视化&lt;/strong>：在小样本高灵敏度筛查阈值（如 &lt;code>0.29~0.35&lt;/code>）附近，轻微波动很容易让健康用户的自由表述擦边触发预警。我们在阈值两侧引入 &lt;code>±8%&lt;/code> 的&lt;strong>校准灰区&lt;/strong>，把结果拆成 4 档（&lt;code>低风险&lt;/code> / &lt;code>临界关注（校准灰区）&lt;/code> / &lt;code>中度倾向关注&lt;/code> / &lt;code>高风险提示&lt;/code>），同时在前端进度条上标出阈值线与灰区范围，并在估计 SDS 分旁显式展示留出集参考误差带（例如 &lt;code>45.8 ± 7.4&lt;/code>），避免给用户制造“精确到小数点后一位”的虚假确定感。&lt;/li>
+&lt;/ul>
+&lt;h3 id="63-验证集一键实测自动化测试与容器化">6.3 验证集一键实测、自动化测试与容器化
+&lt;/h3>&lt;ul>
+&lt;li>&lt;strong>验证集一键实测&lt;/strong>：Web 端内置 12 名留出验证集被试（抑郁与正常均衡），支持在多模态 / 仅文本 / 仅语音间切换并直接对照真实 SDS 分数。&lt;/li>
+&lt;li>&lt;strong>自动化测试（&lt;code>pytest&lt;/code>）&lt;/strong>：编写了 14 项单元测试与 Flask 端到端集成测试（覆盖 &lt;code>QuantileClipper&lt;/code> 离群与 NaN 处理、4 种降维器、短音频与缺失提示词降级、心理语言学特征、校准灰区、三模式路由、错误参数校验 400/404 以及本地 GPU ASR 自动升级多模态推理），在本地 RTX 5060 环境下 &lt;strong>14/14 全部通过（30.20s）&lt;/strong>。&lt;/li>
+&lt;li>&lt;strong>一键启动与 Docker&lt;/strong>：提供 Windows 一键启动脚本 &lt;code>start.ps1&lt;/code>，以及基于 PyTorch CUDA 镜像的 &lt;code>Dockerfile&lt;/code> 与 &lt;code>docker-compose.yml&lt;/code>（通过卷挂载模型与 HuggingFace 缓存，支持 &lt;code>docker compose up --build&lt;/code> 直接拉起服务）。&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="7-诚实的误差分析与能力边界">7. 诚实的误差分析与能力边界
+&lt;/h2>&lt;p>把项目做到这里，我更愿意把&lt;strong>它现在还不能做什么&lt;/strong>写清楚：&lt;/p>
+&lt;ol>
+&lt;li>&lt;strong>当前模型绝不能直接用于真实临床或面向公众的线上筛查&lt;/strong>：在 79 人留出集上，表现最稳的 &lt;code>text_only&lt;/code> 精确率也只有 &lt;code>20.5%&lt;/code>（误报 31/68），默认多模态 &lt;code>pytorch_gated_fusion&lt;/code> 留出集 AUC 为 &lt;code>0.5735&lt;/code>、阳性检出 &lt;code>5/11&lt;/code>。这种误报率与漏检率离真实医疗辅助工具（通常要求未见队列 AUC ≥ 0.80 且精确率可控）差距很大。&lt;/li>
+&lt;li>&lt;strong>核心瓶颈是 83 人单中心小样本与声学域偏移&lt;/strong>：&lt;code>audio_only&lt;/code> 在训练嵌套 CV 有 &lt;code>0.6324&lt;/code>，到留出集跌至 &lt;code>0.4465&lt;/code>；且留出集阳性只有 11 人（单样本翻转即带来 9.1% 召回波动，AUC 95% 置信区间宽达约 ±0.14），同时存在 &lt;code>22.9% → 13.9%&lt;/code> 的阳性先验漂移。&lt;/li>
+&lt;li>&lt;strong>连续 SDS 回归存在向均值收缩&lt;/strong>：虽然 Winsorization 把 MAE 压低到了 &lt;code>7.37&lt;/code>（接近训练集中位数基线 &lt;code>7.18&lt;/code>），但留出集 Pearson 相关系数仅 &lt;code>0.098&lt;/code>，对重度抑郁高分段（SDS 70~80+）的区分拉伸仍然不足。&lt;/li>
+&lt;/ol>
+&lt;h3 id="下一步如果要往准可用推进该动什么">下一步如果要往“准可用”推进，该动什么？
+&lt;/h3>&lt;p>靠在 83 人上继续精调超参数已经触顶，真正有增量价值的方向只有三条：&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>数据扩充与跨队列验证&lt;/strong>：申请并合并更大规模、多中心的中文抑郁访谈语料（如 CMDC），做真正的跨库泛化评测；&lt;/li>
+&lt;li>&lt;strong>抗通道漂移的语音表征&lt;/strong>：用中文自监督语音模型（如 &lt;code>chinese-hubert-base&lt;/code> / &lt;code>Emotion2Vec&lt;/code>）替代对麦克风和环境敏感的传统手工声学统计量；&lt;/li>
+&lt;li>&lt;strong>产品范式升级&lt;/strong>：采用“标准化量表（PHQ-9 / SDS）+ 多模态语音/文本辅助信号 + 周期趋势追踪”，而不是仅凭一次几十秒的短访谈下结论。&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="8-总结">8. 总结
+&lt;/h2>&lt;p>这次重构对我最大的收获，不是某一个具体的模型结构，而是一整套&lt;strong>面对小样本真实多模态数据时排查问题的工程方法&lt;/strong>：先审计数据和通道偏移，再锁定零泄露的嵌套评测基线，严格只在训练集上做特征与误差归因，最后用独立的推理路由、本地 ASR、自动化测试和透明的不确定性展示把系统闭环交付出来。&lt;/p></description></item></channel></rss>

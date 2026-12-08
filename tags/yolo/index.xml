@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>YOLO on Shaw's Blog</title><link>https://shawpenn.qzz.io/tags/yolo/</link><description>Recent content in YOLO on Shaw's Blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><copyright>Shawpenn</copyright><lastBuildDate>Tue, 08 Dec 2026 15:38:02 +0000</lastBuildDate><atom:link href="https://shawpenn.qzz.io/tags/yolo/index.xml" rel="self" type="application/rss+xml"/><item><title>3 像素就开始崩？YOLO11n 路面病害检测的运动模糊敏感性实验</title><link>https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/</link><pubDate>Sun, 25 Oct 2026 11:00:00 +0800</pubDate><guid>https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/</guid><description>&lt;p>路面病害检测模型的大多数公开实验，都默认输入图像是清晰的。但真实车载相机拍到的路面图像往往带有运动模糊：车辆高速行驶、曝光时间不够短，裂缝边缘在图像上被&amp;quot;拉&amp;quot;成一条线。这类退化对检测器的影响有多大？从多少像素开始明显恶化？方向有没有区别？&lt;/p>
+&lt;p>我最近在 RDD2022 上做了一组预实验，用 YOLO11n 作为基线模型，把固定测试集人为加上不同长度、不同方向的线性运动模糊，观察性能如何变化。这篇文章只记录实验方法和趋势结论；具体数值尚未发表，这里只做量级层面的描述。&lt;/p>
+&lt;h2 id="实验设置">实验设置
+&lt;/h2>&lt;p>模型是 YOLO11n 的干净基线（训练时不加任何模糊增强，记为 B0），输入尺度 512×512。测试集是 RDD2022 固定划分的独立测试集，共 657 张；四类病害沿用 RDD 标准编号：D00 纵向裂缝、D10 横向裂缝、D20 龟裂（网状裂缝）、D40 坑洞。&lt;/p>
+&lt;p>退化方式是对测试图像施加线性运动模糊（linear PSF），核长度取 3 / 5 / 7 / 11 / 15 px，方向取 0°（水平）和 90°（垂直）两组，另设一组未模糊的基线 B0 作为对照。退化全程保存为无损 PNG，标注不做任何改动，评估前做了完整性校验（657 张图像与标注一一对应、哈希一致）。&lt;/p>
+&lt;p>所有条件使用同一套固定评估阈值，保证横向可比。&lt;/p>
+&lt;h2 id="总体趋势退化不是匀速下滑">总体趋势：退化不是匀速下滑
+&lt;/h2>&lt;p>&lt;img src="https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/direction-map50-curve.png"
+width="1152"
+height="736"
+srcset="https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/direction-map50-curve_hu_d86c9e3a126ebee4.png 480w, https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/direction-map50-curve_hu_f8583e5ae3ab01cc.png 1024w"
+loading="lazy"
+alt="水平与垂直运动模糊下的整体 mAP50 变化"
+class="gallery-image"
+data-flex-grow="156"
+data-flex-basis="375px"
+>&lt;/p>
+&lt;p>从曲线能直接读出三个现象。&lt;/p>
+&lt;p>第一，退化不是线性的。3 px 时两组表现都还接近基线，3–7 px 之间进入快速恶化区间，7 px 之后曲线斜率明显放缓——因为性能已经跌无可跌。所以&amp;quot;多少像素模糊算危险&amp;quot;这个问题，答案不是一个临界点，而是一段区间；在这组实验里，明显的分水岭出现在 5 px 附近。&lt;/p>
+&lt;p>第二，方向差异比想象中大。同样是 5 px，垂直模糊下模型还保有相当可用的性能，水平模糊却已经把 mAP50 砍到基线的一半以下，两个方向拉开接近 20 个百分点。粗略的几何解释是：运动模糊核会保留与其平行的边缘、抹掉与其垂直的边缘；而路面病害纹理（尤其是纵向裂缝）整体走向偏竖直，水平模糊恰好破坏了这些特征。这个解释还需要梯度统计进一步验证，这里只作为猜想。&lt;/p>
+&lt;p>第三，模糊主要制造漏检而不是误检。在中度模糊下，模型的精确率几乎没掉，召回率却掉到基线的一半甚至更低——模型变&amp;quot;保守&amp;quot;了，宁可不说，也不乱说。对病害巡检场景这是个危险信号：误报可以人工复核，漏检却直接意味着病害没被发现。&lt;/p>
+&lt;h2 id="5-px-时图像到底变成了什么样">5 px 时图像到底变成了什么样
+&lt;/h2>&lt;p>&lt;img src="https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/motion-blur-05px-comparison.png"
+width="780"
+height="2320"
+srcset="https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/motion-blur-05px-comparison_hu_2318759002290f93.png 480w, https://shawpenn.qzz.io/p/yolo11n-motion-blur-sensitivity/motion-blur-05px-comparison_hu_157a0b8efe8d9ff7.png 1024w"
+loading="lazy"
+alt="5 px 水平模糊与垂直模糊的视觉对比"
+class="gallery-image"
+data-flex-grow="33"
+data-flex-basis="80px"
+>&lt;/p>
+&lt;p>上面是同一批测试图像在 B0（无模糊）、5 px 水平模糊、5 px 垂直模糊下的并排对比。可以直观看到：竖直走向的裂缝在水平模糊下几乎被抹平，而垂直模糊对它们宽容得多。这就是上一节方向差异的来源——不是模型&amp;quot;偏好&amp;quot;某个方向，而是特征本身在不同方向上被破坏。&lt;/p>
+&lt;h2 id="分类别现象总指标会说谎">分类别现象：总指标会说谎
+&lt;/h2>&lt;p>分类别看，类别之间的差异比总体数字更值得关注。&lt;/p>
+&lt;p>坑洞是最抗造的一类。它是大块区域特征，5 px 级别的模糊不足以抹掉它；在垂直模糊下它的 mAP50 基本没有受损，仍是四类里最能打的。&lt;/p>
+&lt;p>龟裂则脆弱得多。龟裂是细密的网状纹理，任何方向的拉伸都会破坏它的拓扑结构，5 px 水平模糊下各项指标就直接崩塌，是四类中退化最严重的。&lt;/p>
+&lt;p>纵向裂缝在水平模糊下最先失守。水平模糊恰好垂直于裂缝走向，7 px 时它的召回已经所剩无几；换成垂直模糊，同样的裂缝仍能保留相当一部分可检测性。&lt;/p>
+&lt;p>这对部署是有实际含义的：龟裂和纵向裂缝恰恰是早期养护最需要发现的病害，却也是对运动模糊最脆弱的两类。&amp;ldquo;模型总体还行&amp;quot;这句话，放到分类别的视角下可能完全站不住。&lt;/p>
+&lt;h2 id="这组实验不能说明什么">这组实验不能说明什么
+&lt;/h2>&lt;p>写技术记录最怕把预实验说成结论，所以把边界写清楚：&lt;/p>
+&lt;ul>
+&lt;li>这是合成的线性 PSF，不是真实车载运动模糊。真实模糊的 PSF 取决于相对速度、曝光时间和成像投影，是非均匀的；合成核只能回答&amp;quot;如果退化长这样，模型会怎样&amp;rdquo;，不能直接等价于实车表现。&lt;/li>
+&lt;li>0°/90° 是相对图像坐标的方向，它和车辆行驶方向的关系取决于相机安装方式。&lt;/li>
+&lt;li>单一固定划分、单一模型权重、单次评估。3 px 垂直组甚至比基线还略高一点，更合理的解释是划分内的波动，加上轻微模糊对背景颗粒噪声的抑制作用，不能过度解读。&lt;/li>
+&lt;li>B0 是未做模糊增强的干净基线，本身就是给后续的增强鲁棒性对照用的，它&amp;quot;怕模糊&amp;quot;在预期之内；增强之后能救回多少，是下一组实验的事。&lt;/li>
+&lt;/ul>
+&lt;h2 id="下一步从合成模糊走向物理标定">下一步：从合成模糊走向物理标定
+&lt;/h2>&lt;p>合成实验能定位退化规律，但&amp;quot;多少速度、多少曝光时间对应多少像素模糊&amp;quot;这个问题，合成实验回答不了。像素模糊长度可以近似写成 \(L = s \cdot v \cdot T_e\)，其中 \(v\) 是相对速度、\(T_e\) 是曝光时间、\(s\) 是该距离下的成像投影比例。&lt;/p>
+&lt;p>下一步我准备搭一个低成本的室内标定平台：固定相机、电机滑轨带动目标板、两个光电门测速，把物理速度、曝光时间和实测的图像模糊长度对应起来，再回到检测性能上来。这一部分做成之后另写一篇。&lt;/p></description></item></channel></rss>
