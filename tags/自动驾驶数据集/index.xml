@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>自动驾驶数据集 on Shaw's Blog</title><link>https://shawpenn.qzz.io/tags/%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E6%95%B0%E6%8D%AE%E9%9B%86/</link><description>Recent content in 自动驾驶数据集 on Shaw's Blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><copyright>Shawpenn</copyright><lastBuildDate>Wed, 09 Dec 2026 13:51:29 +0800</lastBuildDate><atom:link href="https://shawpenn.qzz.io/tags/%E8%87%AA%E5%8A%A8%E9%A9%BE%E9%A9%B6%E6%95%B0%E6%8D%AE%E9%9B%86/index.xml" rel="self" type="application/rss+xml"/><item><title>The Oxford RobotCar Dataset</title><link>https://shawpenn.qzz.io/p/the-oxford-robotcar-dataset/</link><pubDate>Mon, 09 Nov 2026 14:59:20 +0800</pubDate><guid>https://shawpenn.qzz.io/p/the-oxford-robotcar-dataset/</guid><description>&lt;h2 id="论文基本信息">论文基本信息
+&lt;/h2>&lt;p>&lt;strong>作者 / 机构&lt;/strong>：Will Maddern, Geoffrey Pascoe, Chris Linegar, Paul Newman / Mobile Robotics Group, Department of Engineering Science, University of Oxford
+&lt;strong>发表&lt;/strong>：IJRR 2017
+&lt;strong>领域&lt;/strong>：自动驾驶数据集 / 长期定位与建图（long-term localisation &amp;amp; mapping）/ 多传感器标定与时间同步&lt;/p>
+&lt;hr>
+&lt;h2 id="一句话结论">一句话结论
+&lt;/h2>&lt;p>作者交付的是一套制度，而不是一个方法：一年之内，沿同一条约 10 km 的牛津城区路线跑了 100 余次（1010.46 km，跨 586 天），采下 1956 万张图像与 23.15 TB 的四类传感器数据，并为每一次遍历标注天气、光照、施工、GPS 质量等 11 类标签，把“长期自治”从一句口号变成了可下载的数据。
+真正经得起推敲的，是数据的存在性、规模与字段定义——Table I 七行数字相加恰为 23.15 TB，目录结构、文件命名、时间戳单位、点云字段都能逐条核对，这部分是 A 级证据。
+经不起推敲的，是“challenging benchmark”那一步：全文没有一次定位或建图实验，没有一个基线，也没有一个精度指标，benchmark 被明确写进未来工作（§VI）。更麻烦的是，摘要称数据附带“GPS and INS ground truth”，正文 §III 却明说“we do not suggest directly using it as ‘ground truth’ for benchmarking”——同一篇文章，同一件事，两种说法。
+所以本文的正确用法是把它当作“数据源 + 问题发生器”，而不是“评测基准”；在拿它当基准之前，得先自己补三个数：跨遍历的路线重合度、TICSync 的实际残差分布，以及各条件标签下的真实样本量。&lt;/p>
+&lt;hr>
+&lt;h2 id="我的启发">我的启发
+&lt;/h2>&lt;h3 id="实验平台搭建">实验平台搭建
+&lt;/h3>&lt;p>该论文选用的硬件设备如下：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>传感器&lt;/th>
+&lt;th>型号&lt;/th>
+&lt;th>关键参数&lt;/th>
+&lt;th>作用&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>三目相机&lt;/td>
+&lt;td>Point Grey Bumblebee XB3&lt;/td>
+&lt;td>1280×960×3，16 Hz 上限，66° HFoV，基线 12/24 cm，全局快门&lt;/td>
+&lt;td>立体视觉、深度&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>鱼眼相机 ×3&lt;/td>
+&lt;td>Point Grey Grasshopper2&lt;/td>
+&lt;td>1024×1024，11.1 Hz，180° HFoV，卷帘&lt;/td>
+&lt;td>全景外观、回环&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>2D 激光 ×2&lt;/td>
+&lt;td>SICK LMS-151&lt;/td>
+&lt;td>270° FoV，50 Hz，50 m，0.5°&lt;/td>
+&lt;td>push-broom 建图主传感器&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>3D 激光&lt;/td>
+&lt;td>SICK LD-MRS&lt;/td>
+&lt;td>85°×3.2°，4 线，12.5 Hz&lt;/td>
+&lt;td>前向障碍&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>组合导航&lt;/td>
+&lt;td>NovAtel SPAN-CPT ALIGN&lt;/td>
+&lt;td>GPS/GLONASS 双天线 + 6 轴 INS，50 Hz&lt;/td>
+&lt;td>位姿参考&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>记录机为 2×Xeon E5-2670 / 96 GB DDR3 / RAID0 8×512 GB SSD（4 TB）。&lt;/p>
+&lt;p>&lt;img src="https://shawpenn.qzz.io/robotcar_ijrr_figs/fig2_platform_photo.png"
+loading="lazy"
+alt="Fig 2 上：采集平台 RobotCar（Nissan LEAF）"
+>&lt;/p>
+&lt;p>&lt;img src="https://shawpenn.qzz.io/robotcar_ijrr_figs/fig2_sensor_layout.png"
+loading="lazy"
+alt="Fig 2 下：传感器布置与车体坐标系"
+>&lt;/p>
+&lt;p>&lt;strong>流程&lt;/strong>：从 2014-05-06 起，大约每周两次沿同一路线手动驾驶（§III 明确“no autonomous capabilities were used”），至 2015-12-13 止。每次遍历按约 6 min 切成 chunk，每个传感器每个 chunk 打包成一个 tar（&amp;lt;5 GB）；图像以未去马赛克的 8-bit 原始 Bayer PNG 存储（BBX3 为 GBRG，GS2 为 RGGB），文件名即 UNIX 微秒时间戳；2D 激光每次扫描记录 541 组 (x, y, R) double，扫描内 15 ms 顺序读出，且未做运动补偿；位姿分三路：gps.csv（5 Hz）、ins.csv（50 Hz UTM）、vo.csv（双目 VO 的 SE(3) 增量）。&lt;/p>
+&lt;p>&lt;strong>标定&lt;/strong>：跨传感器时钟同步由 TICSync [20] 负责（声称达亚毫秒级）；BBX3 用出厂校正 LUT（12 cm 窄基线 = 中 + 右，24 cm 宽基线 = 左 + 右，三目无法同时校正）；GS2 用 OCamCalib [21] 加棋盘格序列去畸变；外参走 [22][23][24]。&lt;/p>
+&lt;p>&lt;strong>设备朝向与基座：&lt;/strong>
+车顶前部有一块灰色壳体，三个镜头平排朝前，即 Bumblebee XB3；车顶更靠后有两个扁平盘状支座，装着 Grasshopper2。三台鱼眼的朝向可由 §III.B 的目录名直接读出：mono_left、mono_rear、mono_right；再配上 stereo/left|centre|right，正好是“三目朝前 + 鱼眼负责左/右/后 = 360°”。&lt;/p>
+&lt;p>&lt;strong>电气与同步：&lt;/strong>&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-fallback" data-lang="fallback">&lt;span class="line">&lt;span class="cl">“The three Grasshopper2 cameras were synchronised using the automatic method provided by Point Grey for cameras sharing a Firewire 800 bus, yielding an average frame rate of 11.1Hz. The Bumblebee XB3 camera was logged at the maximum frame rate of 16Hz.”（§II）
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>三台鱼眼共用一条 FireWire 800 总线并强制硬同步，因此 11.1 Hz 并非随手设定的摄影参数，而是三台 180° 鱼眼相机在带宽与同步约束下共同挤压出的结果。三目则独立走 16 Hz。驱动与日志进程全部自研，为的是“accurate synchronisation and timestamping”；时间戳精度靠 TICSync 压到亚毫秒级（§III.A）。
+另外要注意：三目摄像头在任何时刻只能用其中一对做立体视觉，中—左那一对没有标定。&lt;/p>
+&lt;h3 id="成像清晰度如何保证">成像清晰度如何保证？
+&lt;/h3>&lt;p>论文真正给出的保证只有三条，而且都不是专为“清晰度”设计的——它们服务于数据保真：&lt;/p>
+&lt;ul>
+&lt;li>全局快门。两台相机都是 CCD 全局快门，车辆走走停停、转弯、加减速时都不会产生卷帘畸变。这是唯一一条硬性的硬件保证。&lt;/li>
+&lt;li>低速。1010.46 km 除以约 70.8 h，平均 14.3 km/h，每帧位移 27 cm。低速是长期行驶在城市拥堵路线上的副产品，并非设计目标。&lt;/li>
+&lt;li>出车前擦镜。“they were cleaned with a microfiber cloth before each traversal”（§III）——唯一一条主动维护动作，且只针对“灰尘与水汽堆积”，不含起雾、雨滴、逆光。&lt;/li>
+&lt;/ul>
+&lt;p>更微妙的是，作者自己清楚曝光会污染下游算法：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-fallback" data-lang="fallback">&lt;span class="line">&lt;span class="cl">“Our visual odometry solution is accurate over hundreds of metres … and is also influenced by scene content and exposure levels”（§III.B.5）
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>知道归知道，却没有量化。所以这套数据集的自我定位是“不加工、不筛选、原样交付”，清晰度筛选被外包给了使用者。&lt;/p>
+&lt;p>全局快门加低速，是对运动模糊唯一的间接约束。
+但全文没有一处给出曝光时间，所以运动模糊从来没有被真正约束过，只能反推：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>假设曝光时间&lt;/th>
+&lt;th>4.4 m/s 下的拖影&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>1/1000 s&lt;/td>
+&lt;td>≈ 4.4 mm&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>1/500 s&lt;/td>
+&lt;td>≈ 8.8 mm&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>1/125 s&lt;/td>
+&lt;td>≈ 35 mm&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>车灯下、阴影里的夜间帧，AE 会把曝光时间拉长到 1/30 s 甚至更久，此时拖影可达 15 cm 量级——这正是夜景帧普遍偏糊的原因，而论文对此没有任何说明。&lt;/p>
+&lt;h4 id="两套曝光策略的对照">两套曝光策略的对照
+&lt;/h4>&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>&lt;/th>
+&lt;th>Bumblebee XB3（三目）&lt;/th>
+&lt;th>Grasshopper2 ×3（鱼眼）&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>实现位置&lt;/td>
+&lt;td>主机侧，自研软件 AE&lt;/td>
+&lt;td>相机内部，厂商硬件 ROI AE&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>闭环延迟&lt;/td>
+&lt;td>高：需取帧 → 统计 → 下发 → 生效，多帧滞后&lt;/td>
+&lt;td>低：片上 DSP 闭环，约 1–2 帧&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>测光区域&lt;/td>
+&lt;td>自定义语义区域：地面 + 建筑；放弃天空与车头&lt;/td>
+&lt;td>硬件 ROI 窗口，位置与大小由使用者设定&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>共同目的&lt;/td>
+&lt;td>避免大面积天空把地面压暗&lt;/td>
+&lt;td>同左，鱼眼上半幅几乎恒为天空&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>已知代价&lt;/td>
+&lt;td>作者自认 occasional overexposed frames&lt;/td>
+&lt;td>更快，但不理解场景；ROI 内的天空照样拉低读数&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;h3 id="响应慢为什么单方向表现为过曝">“响应慢”为什么单方向表现为过曝
+&lt;/h3>&lt;ul>
+&lt;li>主机侧闭环要走完 取帧 → 传输 → 统计 → 下发 → 相机生效 这一整条链路，16 Hz 下至少滞后 2–4 帧，再加上驱动与处理开销，实际滞后常在 0.3–1 s。&lt;/li>
+&lt;li>车辆在树荫与直射阳光之间切换、在路口转角、在云隙光下时，照度会突变 3–4 档（8–16 倍）。&lt;/li>
+&lt;li>滞后造成的误差并不对称：进入暗处导致欠曝，还能靠后期提亮或后续帧挽回；进入亮处若曝光未及时收小，高光像素直接饱和，信息被永久截断，无法挽回。&lt;/li>
+&lt;/ul>
+&lt;h3 id="直接后果">直接后果
+&lt;/h3>&lt;ul>
+&lt;li>&lt;strong>曝光是定向优化的：&lt;/strong> 路面与立面曝光正确，天空则系统性过曝（Fig. 5、Fig. 7 的照片里天空一片死白就是证据）。做车道线、路面纹理、立面特征点都因此受益；做天空分割、光照估计、阴影分析、眩光检测则被系统性偏置。&lt;/li>
+&lt;li>&lt;strong>曝光参数未记录：&lt;/strong> 每帧的曝光时间与增益都不在数据里。要做光度归一化，只能从图像本身估计（或借助相邻帧比值），这会让跨天气的光度类方法多一层误差。&lt;/li>
+&lt;li>&lt;strong>失效帧可检测但未标注：&lt;/strong> 照度阶跃后的几帧过曝是有规律的，可以用直方图截断比例自动识别出来，但论文没做，也没提供名单。&lt;/li>
+&lt;/ul>
+&lt;h2 id="三条采集工程教训">三条采集工程教训
+&lt;/h2>&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>原则&lt;/th>
+&lt;th>具体要求&lt;/th>
+&lt;th>他们的实现&lt;/th>
+&lt;th>代价 / 边界&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>Log raw data only&lt;/td>
+&lt;td>只写「线上收到的原始数据包 + 精确主机时间戳」，不做解析、压缩、滤波（明确含 Bayer 去马赛克）；连可选状态消息也全部打开&lt;/td>
+&lt;td>8-bit 原始 Bayer PNG、LIDAR 原始 triplets、原始 csv 行；23.15 TB 全量&lt;/td>
+&lt;td>存储暴涨（4 TB 盘约 10 小时写满）；把解析成本转给使用者&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Use forward-compatible formats&lt;/td>
+&lt;td>格式不能绑定某个软件版本；要能改 / 扩展 message 定义、多语言访问、旧版本二进制兼容&lt;/td>
+&lt;td>内部统一用 Google Protocol Buffers&lt;/td>
+&lt;td>需要 schema 治理；只覆盖元数据与索引，图像与点云本体仍是 PNG / double&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Separate logged and processed data&lt;/td>
+&lt;td>索引、点云、VO 等属「associated metadata」，必须与原录制品物理分离&lt;/td>
+&lt;td>两台目录：只读（仅车载计算机可上传）+ 读写镜像（用户加元数据）&lt;/td>
+&lt;td>存储约翻倍；元数据自身无版本号，多人协作时可能互相覆盖&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>第一条：Log raw data only&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-fallback" data-lang="fallback">&lt;span class="line">&lt;span class="cl">“For each sensor we ensure that only the raw packets data received over the wire and an accurate host timestamp are logged to disk; we perform no parsing, compression or filtering (e.g. Bayer demosaicing). We also enable all optional log messages from all sensors (e.g. status messages).”（§V）
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>作者给了两句理由，第三句才是真正的论证：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-fallback" data-lang="fallback">&lt;span class="line">&lt;span class="cl">“This maximises the utility of the data, which may only be apparent months or years after collection, and minimises ‘baked-in’ decisions about pre-processing.”
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>也就是说，他们防的是“把当时的理解固定下来”。文中还点了两个具体的“受害者”，都是靠像素值吃饭的方法：依赖光度误差的 LSD-SLAM [26]，以及依赖精确色度的 illumination-invariant imaging [27]（后者还是作者自己组的既往工作）。JPEG 压缩与去马赛克都会改写像素值，一旦完成便不可逆。&lt;/p>
+&lt;p>代价也要如实说：这条原则把 23.15 TB 的存储成本，连同“自己解析厂商协议”的工程成本，全都转嫁给了使用方。对小规模自采数据则要打个折扣——几十 GB 的规模，直接存解码后的无损图像反而更划算，因为小团队维护不起多个厂商的解析器。&lt;/p>
+&lt;p>第二条：Use forward-compatible formats&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-fallback" data-lang="fallback">&lt;span class="line">&lt;span class="cl">“it is important that data is logged in forward-compatible binary formats that are not tied to a particular software version. Internally we use Google Protocol Buffers; this allows us to change or extend message definitions, access message data in multiple languages using code generators and maintain binary compatibility with older software versions.”
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>理由只是一句朴素的时间判断：“When collecting data over periods of multiple years, it is inevitable that software errors arise and are fixed, and the functionality of tools to manipulate data improve over time.”&lt;/p>
+&lt;p>这条看起来和第一条矛盾，其实分属两层：第一条管的是“内容”——字节流不做加工；第二条管的是“元数据与索引”——用带 schema 的二进制来装，才能在不破坏旧数据的前提下加字段。二者并不冲突，但读者很容易把“raw packets”和“protobuf”当成同一件事，值得区分。&lt;/p>
+&lt;p>边界也要说清：protobuf 只覆盖结构化元数据，图像本体仍是 PNG，点云仍是 double 二进制。所以“向前兼容”其实只是部分兼容——真正需要版本演进的字段被管住了，像素格式却没有。&lt;/p>
+&lt;p>第三条：Separate logged and processed data&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-gdscript3" data-lang="gdscript3">&lt;span class="line">&lt;span class="cl">&lt;span class="err">“&lt;/span>&lt;span class="n">the&lt;/span> &lt;span class="n">tools&lt;/span> &lt;span class="n">that&lt;/span> &lt;span class="n">generate&lt;/span> &lt;span class="n">this&lt;/span> &lt;span class="n">metadata&lt;/span> &lt;span class="n">will&lt;/span> &lt;span class="n">change&lt;/span> &lt;span class="ow">and&lt;/span> &lt;span class="n">improve&lt;/span> &lt;span class="n">over&lt;/span> &lt;span class="n">long&lt;/span> &lt;span class="n">periods&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="ow">and&lt;/span> &lt;span class="n">it&lt;/span> &lt;span class="n">is&lt;/span> &lt;span class="n">important&lt;/span> &lt;span class="n">that&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="n">processed&lt;/span> &lt;span class="n">logs&lt;/span> &lt;span class="n">remain&lt;/span> &lt;span class="n">distinct&lt;/span> &lt;span class="n">from&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="n">original&lt;/span> &lt;span class="n">raw&lt;/span> &lt;span class="n">recordings&lt;/span>&lt;span class="o">.&lt;/span> &lt;span class="n">In&lt;/span> &lt;span class="n">practice&lt;/span> &lt;span class="n">we&lt;/span> &lt;span class="n">maintain&lt;/span> &lt;span class="n">two&lt;/span> &lt;span class="nb">log&lt;/span> &lt;span class="n">directories&lt;/span> &lt;span class="n">on&lt;/span> &lt;span class="n">our&lt;/span> &lt;span class="n">data&lt;/span> &lt;span class="n">servers&lt;/span>&lt;span class="p">;&lt;/span> &lt;span class="n">one&lt;/span> &lt;span class="n">read&lt;/span>&lt;span class="o">-&lt;/span>&lt;span class="n">only&lt;/span> &lt;span class="n">directory&lt;/span> &lt;span class="n">that&lt;/span> &lt;span class="n">only&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="n">RobotCar&lt;/span>&lt;span class="o">-&lt;/span>&lt;span class="n">mounted&lt;/span> &lt;span class="n">computer&lt;/span> &lt;span class="n">can&lt;/span> &lt;span class="n">upload&lt;/span> &lt;span class="n">to&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="ow">and&lt;/span> &lt;span class="n">one&lt;/span> &lt;span class="n">read&lt;/span>&lt;span class="o">-&lt;/span>&lt;span class="n">write&lt;/span> &lt;span class="n">directory&lt;/span> &lt;span class="n">that&lt;/span> &lt;span class="n">mirrors&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="n">logged&lt;/span> &lt;span class="n">data&lt;/span> &lt;span class="ow">and&lt;/span> &lt;span class="n">allows&lt;/span> &lt;span class="n">users&lt;/span> &lt;span class="n">to&lt;/span> &lt;span class="n">add&lt;/span> &lt;span class="n">metadata&lt;/span>&lt;span class="o">.&lt;/span>&lt;span class="err">”&lt;/span> &lt;span class="err">“&lt;/span>&lt;span class="n">Therefore&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="k">if&lt;/span> &lt;span class="n">one&lt;/span> &lt;span class="n">of&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="n">metadata&lt;/span> &lt;span class="n">tools&lt;/span> &lt;span class="n">is&lt;/span> &lt;span class="n">upgraded&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="n">there&lt;/span> &lt;span class="n">is&lt;/span> &lt;span class="n">no&lt;/span> &lt;span class="n">risk&lt;/span> &lt;span class="n">of&lt;/span> &lt;span class="n">losing&lt;/span> &lt;span class="n">logged&lt;/span> &lt;span class="n">raw&lt;/span> &lt;span class="n">data&lt;/span> &lt;span class="n">when&lt;/span> &lt;span class="n">deleting&lt;/span> &lt;span class="ow">or&lt;/span> &lt;span class="n">replacing&lt;/span> &lt;span class="n">all&lt;/span> &lt;span class="n">previous&lt;/span> &lt;span class="n">metadata&lt;/span> &lt;span class="n">generated&lt;/span> &lt;span class="n">by&lt;/span> &lt;span class="n">the&lt;/span> &lt;span class="k">tool&lt;/span>&lt;span class="o">.&lt;/span>&lt;span class="err">”&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>它防的是一个非常具体的操作事故：升级工具时清空旧元数据，顺手把原始数据一起删了。解法的要点不在“备份”，而在权限隔离——原始目录对人只读，只有车载计算机这一条路径能写入。这比“记得别删”可靠得多。&lt;/p></description></item></channel></rss>
