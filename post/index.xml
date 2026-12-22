@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on Shaw's Blog</title><link>https://shawpenn.qzz.io/post/</link><description>Recent content in Posts on Shaw's Blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><copyright>Shawpenn</copyright><lastBuildDate>Wed, 09 Dec 2026 05:51:46 +0000</lastBuildDate><atom:link href="https://shawpenn.qzz.io/post/index.xml" rel="self" type="application/rss+xml"/><item><title>从踩坑到重构：基于 EATD-Corpus 的多模态抑郁倾向评估系统实践</title><link>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</link><pubDate>Tue, 08 Dec 2026 22:30:00 +0800</pubDate><guid>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</guid><description>&lt;p>这个项目最初源于我的本科毕业设计，后来搁置了一段时间。最近把它从头翻出来做了一次彻底的工程审计和重构，目标很明确：&lt;strong>把一套跑偏且存在严重过拟合/泄露隐患的旧脚本，改造成一个评估口径严谨、过程可复现、前后端可交互的端到端机器学习系统&lt;/strong>。&lt;/p>
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Posts on Shaw's Blog</title><link>https://shawpenn.qzz.io/post/</link><description>Recent content in Posts on Shaw's Blog</description><generator>Hugo -- gohugo.io</generator><language>zh-cn</language><copyright>Shawpenn</copyright><lastBuildDate>Tue, 22 Dec 2026 08:02:19 +0000</lastBuildDate><atom:link href="https://shawpenn.qzz.io/post/index.xml" rel="self" type="application/rss+xml"/><item><title>从踩坑到重构：基于 EATD-Corpus 的多模态抑郁倾向评估系统实践</title><link>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</link><pubDate>Tue, 08 Dec 2026 22:30:00 +0800</pubDate><guid>https://shawpenn.qzz.io/p/multimodal-depression-assessment-eatd/</guid><description>&lt;p>这个项目最初源于我的本科毕业设计，后来搁置了一段时间。最近把它从头翻出来做了一次彻底的工程审计和重构，目标很明确：&lt;strong>把一套跑偏且存在严重过拟合/泄露隐患的旧脚本，改造成一个评估口径严谨、过程可复现、前后端可交互的端到端机器学习系统&lt;/strong>。&lt;/p>
 &lt;p>这篇文章不打算吹嘘“高准确率”，而是完整记录我们在小样本多模态数据（162 名被试）上实际遇到的问题、排查证据、三轮迭代的真实消融数据、工程落地细节，以及对模型能力边界的客观复盘。&lt;/p>
 &lt;blockquote>
 &lt;p>&lt;strong>合规与使用边界说明&lt;/strong>：本项目基于公开科研数据集 EATD-Corpus 构建，仅用于机器学习算法研究与工程能力演示，输出结果&lt;strong>不构成任何临床医疗诊断依据&lt;/strong>。&lt;/p>&lt;/blockquote>
@@ -9372,7 +9372,7 @@ ofd文件还是一件很有必要的事情，
 &lt;/h2>&lt;ul>
 &lt;li>&lt;a class="link" href="https://cloud.tencent.com/developer/article/1197346" target="_blank" rel="noopener"
 >https://cloud.tencent.com/developer/article/1197346&lt;/a>&lt;/li>
-&lt;/ul></description></item><item><title>Windows 安装 Xbox 应用失败的修复记录：0x80248014、Gaming Services 与 Xbox 依赖修复</title><link>https://shawpenn.qzz.io/p/windows-%E5%AE%89%E8%A3%85-xbox-%E5%BA%94%E7%94%A8%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%950x80248014gaming-services-%E4%B8%8E-xbox-%E4%BE%9D%E8%B5%96%E4%BF%AE%E5%A4%8D/</link><pubDate>Mon, 18 May 2026 16:52:41 +0800</pubDate><guid>https://shawpenn.qzz.io/p/windows-%E5%AE%89%E8%A3%85-xbox-%E5%BA%94%E7%94%A8%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%950x80248014gaming-services-%E4%B8%8E-xbox-%E4%BE%9D%E8%B5%96%E4%BF%AE%E5%A4%8D/</guid><description>&lt;h1 id="windows-安装-xbox-应用失败的修复记录0x80248014gaming-services-与-xbox-依赖修复">Windows 安装 Xbox 应用失败的修复记录：0x80248014、Gaming Services 与 Xbox 依赖修复
+&lt;/ul></description></item><item><title>Windows 安装 Xbox 应用失败的修复记录：0x80248014、0x8024500c、Gaming Services 与 Xbox 依赖修复</title><link>https://shawpenn.qzz.io/p/windows-%E5%AE%89%E8%A3%85-xbox-%E5%BA%94%E7%94%A8%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%950x802480140x8024500cgaming-services-%E4%B8%8E-xbox-%E4%BE%9D%E8%B5%96%E4%BF%AE%E5%A4%8D/</link><pubDate>Mon, 18 May 2026 16:52:41 +0800</pubDate><guid>https://shawpenn.qzz.io/p/windows-%E5%AE%89%E8%A3%85-xbox-%E5%BA%94%E7%94%A8%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%BF%AE%E5%A4%8D%E8%AE%B0%E5%BD%950x802480140x8024500cgaming-services-%E4%B8%8E-xbox-%E4%BE%9D%E8%B5%96%E4%BF%AE%E5%A4%8D/</guid><description>&lt;h1 id="windows-安装-xbox-应用失败的修复记录0x802480140x8024500cgaming-services-与-xbox-依赖修复">Windows 安装 Xbox 应用失败的修复记录：0x80248014、0x8024500c、Gaming Services 与 Xbox 依赖修复
 &lt;/h1>&lt;h2 id="一问题背景">一、问题背景
 &lt;/h2>&lt;p>在 Windows 上安装 Xbox 应用时，遇到以下问题：&lt;/p>
 &lt;ul>
@@ -9405,6 +9405,8 @@ ofd文件还是一件很有必要的事情，
 &lt;li>旧版 &lt;code>Microsoft.XboxApp&lt;/code> 存在残留；&lt;/li>
 &lt;li>Xbox 相关依赖组件需要重新注册或启用。&lt;/li>
 &lt;/ol>
+&lt;blockquote>
+&lt;p>注：上述问题修复后，后续安装或更新 Microsoft Store 程序包时又出现了一次 &lt;code>0x8024500c&lt;/code> 错误。该问题与 Xbox 安装包无关，原因是本地 Windows 更新策略被指向 &lt;code>127.0.0.1&lt;/code>，详细排查和修复过程见第十一节。&lt;/p>&lt;/blockquote>
 &lt;hr>
 &lt;h2 id="二确认-winget-与-app-installer-状态">二、确认 winget 与 App Installer 状态
 &lt;/h2>&lt;p>首先检查 &lt;code>winget&lt;/code> 和 App Installer 是否正常：&lt;/p>
@@ -9821,7 +9823,7 @@ ofd文件还是一件很有必要的事情，
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
 &lt;/div>&lt;hr>
-&lt;h2 id="十本次最终有效流程总结">十、本次最终有效流程总结
+&lt;h2 id="十xbox--gaming-services-修复的有效流程总结">十、Xbox / Gaming Services 修复的有效流程总结
 &lt;/h2>&lt;p>本次修复过程中，真正起作用的流程可以总结为：&lt;/p>
 &lt;h3 id="1-临时解决-msstore-源证书问题">1. 临时解决 msstore 源证书问题
 &lt;/h3>&lt;div class="highlight">&lt;div class="chroma">
@@ -9944,7 +9946,385 @@ ofd文件还是一件很有必要的事情，
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
 &lt;/div>&lt;hr>
-&lt;h2 id="十一经验总结">十一、经验总结
+&lt;h2 id="十一后续修复microsoft-store-报错-0x8024500cwindows-更新策略被拦截">十一、后续修复：Microsoft Store 报错 0x8024500c（Windows 更新策略被拦截）
+&lt;/h2>&lt;h3 id="1-问题现象">1. 问题现象
+&lt;/h3>&lt;p>在完成前面的 Xbox / Gaming Services 修复后，后续安装或更新 Microsoft Store 程序包时，又出现了新的错误：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">无法安装或更新 Microsoft Store 程序包。错误代码: 0x8024500c
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>使用 &lt;code>winget&lt;/code> 从 &lt;code>msstore&lt;/code> 源安装 Gaming Services 时同样失败：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="n">winget&lt;/span> &lt;span class="n">install&lt;/span> &lt;span class="p">-&lt;/span>&lt;span class="n">-id&lt;/span> &lt;span class="n">9MWPM2CQNLHN&lt;/span> &lt;span class="p">-&lt;/span>&lt;span class="n">-source&lt;/span> &lt;span class="n">msstore&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>Windows 错误报告中的记录为：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">StoreAgentSearchUpdatePackagesFailure1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">P1: Acquisition;WinGetCli-winget-StartProductInstallWithOptionsAsync
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">P2: 8024500c
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h3 id="2-定位不是-store-本身的问题">2. 定位：不是 Store 本身的问题
+&lt;/h3>&lt;p>打开“事件查看器 → 应用程序和服务日志 → Microsoft → Windows → Store/Operational”，可以看到 Event ID 2008：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">Unexpected error from IUpdateSearcher::Search
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">Unknown HResult Error code: 0x8024500c
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">Download and Install Failed at Stage: Starting
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>&lt;code>0x8024500c&lt;/code> 对应 &lt;code>WU_E_REDIRECTOR_CONNECT_POLICY&lt;/code>：Windows Update 的本地策略阻止了连接微软更新服务器。Microsoft Store 在安装程序包时需要调用 Windows Update 的 &lt;code>IUpdateSearcher&lt;/code> 接口搜索更新，因此会一并失败。&lt;/p>
+&lt;p>继续检查本地策略：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="n">reg&lt;/span> &lt;span class="n">query&lt;/span> &lt;span class="s2">&amp;#34;HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate&amp;#34;&lt;/span> &lt;span class="p">/&lt;/span>&lt;span class="n">s&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>本次发现存在以下拦截项：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">WUServer REG_SZ 127.0.0.1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">WUStatusServer REG_SZ 127.0.0.1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">UpdateServiceUrlAlternate REG_SZ 127.0.0.1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">DoNotConnectToWindowsUpdateInternetLocations REG_DWORD 1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">DisableWindowsUpdateAccess REG_DWORD 1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">SetDisableUXWUAccess REG_DWORD 1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">TargetReleaseVersion REG_DWORD 1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">TargetReleaseVersionInfo REG_SZ 1909
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">...
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">AU\UseWUServer REG_DWORD 1
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>同时可以看到本地组策略文件 &lt;code>C:\Windows\System32\GroupPolicy\Machine\registry.pol&lt;/code> 的修改时间非常接近故障出现的时间，文件中同样包含 &lt;code>SetPolicyDrivenUpdateSourceForFeature/Quality/Driver/OtherUpdates&lt;/code>、&lt;code>AU\NoAutoUpdate&lt;/code>、&lt;code>UseUpdateClassPolicySource&lt;/code> 等 Windows Update 条目。基本可以确认是某个“Windows 更新拦截 / 系统优化 / 精简”工具写入了本地组策略，把更新服务器指向 &lt;code>127.0.0.1&lt;/code> 并禁用了更新访问。&lt;/p>
+&lt;h3 id="3-修复步骤">3. 修复步骤
+&lt;/h3>&lt;p>以下操作均在管理员权限的 PowerShell 中执行。&lt;/p>
+&lt;h4 id="31-备份">3.1 备份
+&lt;/h4>&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;span class="lnt">6
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$backup&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="s1">&amp;#39;D:\Backup\WindowsUpdate&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nb">New-Item&lt;/span> &lt;span class="n">-ItemType&lt;/span> &lt;span class="n">Directory&lt;/span> &lt;span class="n">-Path&lt;/span> &lt;span class="nv">$backup&lt;/span> &lt;span class="n">-Force&lt;/span> &lt;span class="p">|&lt;/span> &lt;span class="nb">Out-Null&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$stamp&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">Get-Date&lt;/span> &lt;span class="n">-Format&lt;/span> &lt;span class="s1">&amp;#39;yyyyMMdd_HHmmss&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="n">reg&lt;/span> &lt;span class="n">export&lt;/span> &lt;span class="s2">&amp;#34;HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate&amp;#34;&lt;/span> &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$backup&lt;/span>&lt;span class="s2">\WindowsUpdate_policy_&lt;/span>&lt;span class="nv">$stamp&lt;/span>&lt;span class="s2">.reg&amp;#34;&lt;/span> &lt;span class="p">/&lt;/span>&lt;span class="n">y&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Copy-Item&lt;/span> &lt;span class="s2">&amp;#34;C:\Windows\System32\GroupPolicy\Machine\registry.pol&amp;#34;&lt;/span> &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$backup&lt;/span>&lt;span class="s2">\registry.pol_&lt;/span>&lt;span class="nv">$stamp&lt;/span>&lt;span class="s2">.bak&amp;#34;&lt;/span> &lt;span class="n">-Force&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h4 id="32-删除注册表中的拦截策略">3.2 删除注册表中的拦截策略
+&lt;/h4>&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Remove-Item&lt;/span> &lt;span class="s2">&amp;#34;HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate&amp;#34;&lt;/span> &lt;span class="n">-Recurse&lt;/span> &lt;span class="n">-Force&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h4 id="33-清理-registrypol-中的-windowsupdate-条目">3.3 清理 registry.pol 中的 WindowsUpdate 条目
+&lt;/h4>&lt;p>&lt;code>registry.pol&lt;/code> 是二进制格式，不建议用文本编辑器修改。可以先用解析脚本列出条目确认，再用下面的脚本删除所有 &lt;code>Software\Policies\Microsoft\Windows\WindowsUpdate*&lt;/code> 条目：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;span class="lnt">12
+&lt;/span>&lt;span class="lnt">13
+&lt;/span>&lt;span class="lnt">14
+&lt;/span>&lt;span class="lnt">15
+&lt;/span>&lt;span class="lnt">16
+&lt;/span>&lt;span class="lnt">17
+&lt;/span>&lt;span class="lnt">18
+&lt;/span>&lt;span class="lnt">19
+&lt;/span>&lt;span class="lnt">20
+&lt;/span>&lt;span class="lnt">21
+&lt;/span>&lt;span class="lnt">22
+&lt;/span>&lt;span class="lnt">23
+&lt;/span>&lt;span class="lnt">24
+&lt;/span>&lt;span class="lnt">25
+&lt;/span>&lt;span class="lnt">26
+&lt;/span>&lt;span class="lnt">27
+&lt;/span>&lt;span class="lnt">28
+&lt;/span>&lt;span class="lnt">29
+&lt;/span>&lt;span class="lnt">30
+&lt;/span>&lt;span class="lnt">31
+&lt;/span>&lt;span class="lnt">32
+&lt;/span>&lt;span class="lnt">33
+&lt;/span>&lt;span class="lnt">34
+&lt;/span>&lt;span class="lnt">35
+&lt;/span>&lt;span class="lnt">36
+&lt;/span>&lt;span class="lnt">37
+&lt;/span>&lt;span class="lnt">38
+&lt;/span>&lt;span class="lnt">39
+&lt;/span>&lt;span class="lnt">40
+&lt;/span>&lt;span class="lnt">41
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$f&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="s1">&amp;#39;C:\Windows\System32\GroupPolicy\Machine\registry.pol&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$b&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">IO.File&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">ReadAllBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$f&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c"># 解析每条记录的起止位置&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$entries&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">New-Object&lt;/span> &lt;span class="n">System&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Collections&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">ArrayList&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$i&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="mf">8&lt;/span> &lt;span class="c"># 跳过文件头 PReg&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="k">while&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$i&lt;/span> &lt;span class="o">-lt&lt;/span> &lt;span class="nv">$b&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$entryStart&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$i&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">if&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="o">-not&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="n">0x5B&lt;/span> &lt;span class="o">-and&lt;/span> &lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="mf">1&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="n">0x00&lt;/span>&lt;span class="p">))&lt;/span> &lt;span class="p">{&lt;/span> &lt;span class="k">throw&lt;/span> &lt;span class="s2">&amp;#34;Unexpected byte in registry.pol at offset &lt;/span>&lt;span class="nv">$i&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> &lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$s&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$i&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">while&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="o">-not&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="mf">0&lt;/span> &lt;span class="o">-and&lt;/span> &lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="mf">1&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">))&lt;/span> &lt;span class="p">{&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$key&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">Text.Encoding&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">Unicode&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">GetString&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$s&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">-&lt;/span> &lt;span class="nv">$s&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="c"># &amp;#39;;&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$s&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$i&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">while&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="o">-not&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="mf">0&lt;/span> &lt;span class="o">-and&lt;/span> &lt;span class="nv">$b&lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="nv">$i&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="mf">1&lt;/span>&lt;span class="p">]&lt;/span> &lt;span class="o">-eq&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">))&lt;/span> &lt;span class="p">{&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$val&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">Text.Encoding&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">Unicode&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">GetString&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$s&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">-&lt;/span> &lt;span class="nv">$s&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="c"># &amp;#39;;&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$type&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">ToUInt32&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$i&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">4&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="c"># &amp;#39;;&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$size&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">ToUInt32&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$i&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">4&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="c"># &amp;#39;;&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="nv">$size&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$i&lt;/span> &lt;span class="p">+=&lt;/span> &lt;span class="mf">2&lt;/span> &lt;span class="c"># &amp;#39;]&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">[&lt;/span>&lt;span class="no">void&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="nv">$entries&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Add&lt;/span>&lt;span class="p">([&lt;/span>&lt;span class="no">pscustomobject&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="vm">@&lt;/span>&lt;span class="p">{&lt;/span> &lt;span class="n">Key&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$key&lt;/span>&lt;span class="p">;&lt;/span> &lt;span class="n">Val&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$val&lt;/span>&lt;span class="p">;&lt;/span> &lt;span class="nb">Start &lt;/span>&lt;span class="p">=&lt;/span> &lt;span class="nv">$entryStart&lt;/span>&lt;span class="p">;&lt;/span> &lt;span class="k">End&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$i&lt;/span> &lt;span class="p">})&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="c"># 重写文件，过滤掉 WindowsUpdate 相关条目&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$out&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">New-Object&lt;/span> &lt;span class="n">System&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">IO&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">MemoryStream&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$out&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">8&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$removed&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="mf">0&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="k">foreach&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$e&lt;/span> &lt;span class="k">in&lt;/span> &lt;span class="nv">$entries&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">if&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Key&lt;/span> &lt;span class="o">-like&lt;/span> &lt;span class="s1">&amp;#39;Software\Policies\Microsoft\Windows\WindowsUpdate*&amp;#39;&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nb">Write-Host&lt;/span> &lt;span class="s2">&amp;#34;Removing: &lt;/span>&lt;span class="p">$(&lt;/span>&lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Key&lt;/span>&lt;span class="p">)&lt;/span>&lt;span class="s2"> :: &lt;/span>&lt;span class="p">$(&lt;/span>&lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Val&lt;/span>&lt;span class="p">)&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$removed&lt;/span>&lt;span class="p">++&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">continue&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$out&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$b&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Start&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="k">End&lt;/span> &lt;span class="p">-&lt;/span> &lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Start&lt;/span>&lt;span class="p">))&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">[&lt;/span>&lt;span class="no">IO.File&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">WriteAllBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$f&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$out&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">ToArray&lt;/span>&lt;span class="p">())&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Write-Host&lt;/span> &lt;span class="s2">&amp;#34;Removed &lt;/span>&lt;span class="nv">$removed&lt;/span>&lt;span class="s2"> WindowsUpdate entries&amp;#34;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h4 id="34-写入保留-store不自动更新系统的最终策略">3.4 写入“保留 Store、不自动更新系统”的最终策略
+&lt;/h4>&lt;p>清理完拦截项后，按需写入干净策略：&lt;/p>
+&lt;ul>
+&lt;li>&lt;code>NoAutoUpdate = 1&lt;/code>：关闭 Windows 自动更新，不影响手动检查和安装；&lt;/li>
+&lt;li>&lt;code>TargetReleaseVersion = 1&lt;/code>、&lt;code>TargetReleaseVersionInfo = 26H2&lt;/code>：锁定当前系统版本，避免功能更新升级。&lt;/li>
+&lt;/ul>
+&lt;blockquote>
+&lt;p>其中 &lt;code>TargetReleaseVersionInfo&lt;/code> 的值应替换为当前系统的实际显示版本（可在 &lt;code>winver&lt;/code> 或“设置 → 系统 → 关于”中查看，本次为 &lt;code>26H2&lt;/code>）。&lt;/p>&lt;/blockquote>
+&lt;p>&lt;strong>关键经验：&lt;/strong> 如果只是直接写注册表然后执行 &lt;code>gpupdate /force&lt;/code>，这些值可能被 &lt;code>registry.pol&lt;/code> 中的旧策略记录清掉。本次第一次写入的 &lt;code>NoAutoUpdate&lt;/code> 和 &lt;code>TargetReleaseVersion&lt;/code> 就曾在 &lt;code>gpupdate&lt;/code> 后消失。持久做法是把它们也写入 &lt;code>registry.pol&lt;/code>，再执行 &lt;code>gpupdate&lt;/code>；或者使用 &lt;code>gpedit.msc&lt;/code> 设置对应策略。&lt;/p>
+&lt;p>向 &lt;code>registry.pol&lt;/code> 追加策略条目的参考脚本：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;span class="lnt">12
+&lt;/span>&lt;span class="lnt">13
+&lt;/span>&lt;span class="lnt">14
+&lt;/span>&lt;span class="lnt">15
+&lt;/span>&lt;span class="lnt">16
+&lt;/span>&lt;span class="lnt">17
+&lt;/span>&lt;span class="lnt">18
+&lt;/span>&lt;span class="lnt">19
+&lt;/span>&lt;span class="lnt">20
+&lt;/span>&lt;span class="lnt">21
+&lt;/span>&lt;span class="lnt">22
+&lt;/span>&lt;span class="lnt">23
+&lt;/span>&lt;span class="lnt">24
+&lt;/span>&lt;span class="lnt">25
+&lt;/span>&lt;span class="lnt">26
+&lt;/span>&lt;span class="lnt">27
+&lt;/span>&lt;span class="lnt">28
+&lt;/span>&lt;span class="lnt">29
+&lt;/span>&lt;span class="lnt">30
+&lt;/span>&lt;span class="lnt">31
+&lt;/span>&lt;span class="lnt">32
+&lt;/span>&lt;span class="lnt">33
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="kd">function&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nb">New-PolEntry([string]$key&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">string&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="nv">$value&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">uint32&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="nv">$type&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">byte[]&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="nv">$data&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">New-Object&lt;/span> &lt;span class="n">System&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">IO&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">MemoryStream&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x5B&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># [&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$kb&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">Text.Encoding&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">Unicode&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">GetBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$key&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">char&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="mf">0&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$kb&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$kb&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x3B&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># ;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$vb&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">Text.Encoding&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">Unicode&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">GetBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$value&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">char&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="mf">0&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$vb&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$vb&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x3B&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># ;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$tb&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">GetBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$type&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$tb&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">4&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># REG_DWORD = 4, REG_SZ = 1&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x3B&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># ;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$sb&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">GetBytes&lt;/span>&lt;span class="p">([&lt;/span>&lt;span class="no">uint32&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="nv">$data&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$sb&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">4&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x3B&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># ;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$data&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$data&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x5D&lt;/span>&lt;span class="p">);&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">WriteByte&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="n">0x00&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="c"># ]&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="k">return&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">ToArray&lt;/span>&lt;span class="p">()&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$f&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="s1">&amp;#39;C:\Windows\System32\GroupPolicy\Machine\registry.pol&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$existing&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">IO.File&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">ReadAllBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$f&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$ms&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">New-Object&lt;/span> &lt;span class="n">System&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">IO&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">MemoryStream&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$existing&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$existing&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$wu&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="s1">&amp;#39;Software\Policies\Microsoft\Windows\WindowsUpdate&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$wuAu&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="s1">&amp;#39;Software\Policies\Microsoft\Windows\WindowsUpdate\AU&amp;#39;&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$entries&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="vm">@&lt;/span>&lt;span class="p">(&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">(&lt;/span>&lt;span class="nb">New-PolEntry&lt;/span> &lt;span class="nv">$wu&lt;/span> &lt;span class="s1">&amp;#39;TargetReleaseVersion&amp;#39;&lt;/span> &lt;span class="mf">4&lt;/span> &lt;span class="p">([&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">GetBytes&lt;/span>&lt;span class="p">([&lt;/span>&lt;span class="no">uint32&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="mf">1&lt;/span>&lt;span class="p">))),&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">(&lt;/span>&lt;span class="nb">New-PolEntry&lt;/span> &lt;span class="nv">$wu&lt;/span> &lt;span class="s1">&amp;#39;TargetReleaseVersionInfo&amp;#39;&lt;/span> &lt;span class="mf">1&lt;/span> &lt;span class="p">([&lt;/span>&lt;span class="no">Text.Encoding&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">Unicode&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">GetBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="s1">&amp;#39;26H2&amp;#39;&lt;/span> &lt;span class="p">+&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="no">char&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="mf">0&lt;/span>&lt;span class="p">))),&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> &lt;span class="p">(&lt;/span>&lt;span class="nb">New-PolEntry&lt;/span> &lt;span class="nv">$wuAu&lt;/span> &lt;span class="s1">&amp;#39;NoAutoUpdate&amp;#39;&lt;/span> &lt;span class="mf">4&lt;/span> &lt;span class="p">([&lt;/span>&lt;span class="no">BitConverter&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">GetBytes&lt;/span>&lt;span class="p">([&lt;/span>&lt;span class="no">uint32&lt;/span>&lt;span class="p">]&lt;/span>&lt;span class="mf">1&lt;/span>&lt;span class="p">)))&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="k">foreach&lt;/span> &lt;span class="p">(&lt;/span>&lt;span class="nv">$e&lt;/span> &lt;span class="k">in&lt;/span> &lt;span class="nv">$entries&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">{&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Write&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$e&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="mf">0&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$e&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Length&lt;/span>&lt;span class="p">)&lt;/span> &lt;span class="p">}&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="p">[&lt;/span>&lt;span class="no">IO.File&lt;/span>&lt;span class="p">]::&lt;/span>&lt;span class="n">WriteAllBytes&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="nv">$f&lt;/span>&lt;span class="p">,&lt;/span> &lt;span class="nv">$ms&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">ToArray&lt;/span>&lt;span class="p">())&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>然后执行：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="n">gpupdate&lt;/span> &lt;span class="p">/&lt;/span>&lt;span class="n">force&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h4 id="35-重启更新相关服务">3.5 重启更新相关服务
+&lt;/h4>&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Restart-Service&lt;/span> &lt;span class="n">wuauserv&lt;/span> &lt;span class="n">-Force&lt;/span> &lt;span class="n">-ErrorAction&lt;/span> &lt;span class="n">SilentlyContinue&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Restart-Service&lt;/span> &lt;span class="n">bits&lt;/span> &lt;span class="n">-Force&lt;/span> &lt;span class="n">-ErrorAction&lt;/span> &lt;span class="n">SilentlyContinue&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nb">Restart-Service&lt;/span> &lt;span class="n">usosvc&lt;/span> &lt;span class="n">-Force&lt;/span> &lt;span class="n">-ErrorAction&lt;/span> &lt;span class="n">SilentlyContinue&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h4 id="36-验证">3.6 验证
+&lt;/h4>&lt;p>检查策略是否只剩需要的值：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="n">reg&lt;/span> &lt;span class="n">query&lt;/span> &lt;span class="s2">&amp;#34;HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate&amp;#34;&lt;/span> &lt;span class="p">/&lt;/span>&lt;span class="n">s&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>正常情况下应看到类似：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;span class="lnt">6
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> TargetReleaseVersion REG_DWORD 0x1
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> TargetReleaseVersionInfo REG_SZ 26H2
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl"> NoAutoUpdate REG_DWORD 0x1
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>确认没有 &lt;code>WUServer&lt;/code>、&lt;code>WUStatusServer&lt;/code>、&lt;code>DisableWindowsUpdateAccess&lt;/code>、&lt;code>DoNotConnectToWindowsUpdateInternetLocations&lt;/code>、&lt;code>UseWUServer&lt;/code>、&lt;code>SetDisableUXWUAccess&lt;/code> 等拦截项。&lt;/p>
+&lt;p>再用 Windows Update COM 接口实际测试搜索：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$session&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nb">New-Object&lt;/span> &lt;span class="n">-ComObject&lt;/span> &lt;span class="n">Microsoft&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Update&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Session&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$searcher&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$session&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">CreateUpdateSearcher&lt;/span>&lt;span class="p">()&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="nv">$result&lt;/span> &lt;span class="p">=&lt;/span> &lt;span class="nv">$searcher&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Search&lt;/span>&lt;span class="p">(&lt;/span>&lt;span class="s2">&amp;#34;IsInstalled=0 and Type=&amp;#39;Software&amp;#39;&amp;#34;&lt;/span>&lt;span class="p">)&lt;/span>
+&lt;/span>&lt;/span>&lt;span class="line">&lt;span class="cl">&lt;span class="s2">&amp;#34;WU SEARCH OK. Updates found: &lt;/span>&lt;span class="p">$(&lt;/span>&lt;span class="nv">$result&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="py">Updates&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">Count&lt;/span>&lt;span class="p">)&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>本次输出：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">&lt;span class="line">&lt;span class="cl">WU SEARCH OK. Updates found: 5
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>说明 &lt;code>IUpdateSearcher::Search&lt;/code> 已恢复正常，&lt;code>0x8024500c&lt;/code> 已解决，Microsoft Store 的安装/更新功能也随之恢复。&lt;/p>
+&lt;h3 id="4-关于store-正常用windows-不更新的说明">4. 关于“Store 正常用、Windows 不更新”的说明
+&lt;/h3>&lt;ul>
+&lt;li>&lt;code>NoAutoUpdate=1&lt;/code> 只是关闭 Windows 系统自动更新，不会影响 Microsoft Store 安装和更新应用；&lt;/li>
+&lt;li>&lt;code>TargetReleaseVersionInfo=26H2&lt;/code> 用于锁定当前系统版本，避免被推送功能更新（大版本升级）；&lt;/li>
+&lt;li>需要打系统补丁时，仍然可以打开“设置 → Windows 更新 → 检查更新”手动更新；&lt;/li>
+&lt;li>如果以后想恢复系统自动更新，删除 &lt;code>TargetReleaseVersion&lt;/code> 相关值，并将 &lt;code>NoAutoUpdate&lt;/code> 改为 &lt;code>0&lt;/code>（或在 &lt;code>gpedit.msc&lt;/code> 中恢复为“未配置”），再执行 &lt;code>gpupdate /force&lt;/code> 即可。&lt;/li>
+&lt;/ul>
+&lt;h3 id="5-注意事项">5. 注意事项
+&lt;/h3>&lt;ul>
+&lt;li>遇到 &lt;code>0x8024500c&lt;/code> 时，优先检查 &lt;code>HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate&lt;/code> 和 &lt;code>C:\Windows\System32\GroupPolicy\Machine\registry.pol&lt;/code>，不要一开始就重置 Store 缓存或重装 Store；&lt;/li>
+&lt;li>第三方“Windows 更新拦截器”“系统优化工具”可能会在开机或运行时重新写入 &lt;code>WUServer=127.0.0.1&lt;/code> 等策略，导致 Store 再次报错；&lt;/li>
+&lt;li>修改组策略前务必先备份 &lt;code>registry.pol&lt;/code> 和注册表策略键。&lt;/li>
+&lt;/ul>
+&lt;hr>
+&lt;h2 id="十二经验总结">十二、经验总结
 &lt;/h2>&lt;p>这次问题的关键不在 Xbox 安装包本身，而是 Windows 的 AppX / Store / Xbox 依赖链路异常。&lt;/p>
 &lt;p>最终有效的关键点是：&lt;/p>
 &lt;ol>
@@ -9952,9 +10332,12 @@ ofd文件还是一件很有必要的事情，
 &lt;li>&lt;code>Microsoft.GamingApp&lt;/code> 不能只停留在 &lt;code>Staged&lt;/code> 状态，需要注册到当前用户；&lt;/li>
 &lt;li>旧版 &lt;code>Microsoft.XboxApp&lt;/code> 残留不一定需要强行删除；&lt;/li>
 &lt;li>不要盲目执行 &lt;code>Get-AppxPackage *Xbox* | Remove-AppxPackage&lt;/code>，因为会误匹配系统组件；&lt;/li>
-&lt;li>Xbox 应用打开后仍可能提示缺少 Game Bar、Xbox Live、Xbox Identity Provider，需要继续注册依赖组件和检查服务。&lt;/li>
+&lt;li>Xbox 应用打开后仍可能提示缺少 Game Bar、Xbox Live、Xbox Identity Provider，需要继续注册依赖组件和检查服务；&lt;/li>
+&lt;li>Microsoft Store 报 &lt;code>0x8024500c&lt;/code> 时，优先检查 Windows Update 本地策略是否被指向 &lt;code>127.0.0.1&lt;/code>，或被 &lt;code>DisableWindowsUpdateAccess&lt;/code> 等策略禁用；&lt;/li>
+&lt;li>&lt;code>gpupdate /force&lt;/code> 会以 &lt;code>registry.pol&lt;/code> 为准，直接写在注册表里的临时策略可能被清除，持久策略要通过 &lt;code>gpedit.msc&lt;/code> 或写入 &lt;code>registry.pol&lt;/code> 设置；&lt;/li>
+&lt;li>只保留 &lt;code>NoAutoUpdate=1&lt;/code> 和 &lt;code>TargetReleaseVersion&lt;/code>，可以在不自动更新 Windows 的前提下，让 Microsoft Store 正常工作。&lt;/li>
 &lt;/ol>
-&lt;p>最终，通过重新安装 Gaming Services、注册 &lt;code>Microsoft.GamingApp&lt;/code>、移除旧版 XboxApp 预装模板、重新注册 Xbox 依赖组件后，Xbox 应用成功打开。&lt;/p></description></item><item><title>CLIProxyAPI 部署教程与使用说明</title><link>https://shawpenn.qzz.io/p/cliproxyapi-%E9%83%A8%E7%BD%B2%E6%95%99%E7%A8%8B%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</link><pubDate>Tue, 12 May 2026 04:00:02 +0800</pubDate><guid>https://shawpenn.qzz.io/p/cliproxyapi-%E9%83%A8%E7%BD%B2%E6%95%99%E7%A8%8B%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</guid><description>&lt;h1 id="cliproxyapi-部署教程与使用说明把-cli-ai-工具封装成统一-api-服务">CLIProxyAPI 部署教程与使用说明：把 CLI AI 工具封装成统一 API 服务
+&lt;p>最终，通过修复 &lt;code>0x80248014&lt;/code> / Gaming Services / Xbox 依赖，以及后续处理 &lt;code>0x8024500c&lt;/code> 的 Windows 更新策略问题，Xbox 应用和 Microsoft Store 均恢复正常。&lt;/p></description></item><item><title>CLIProxyAPI 部署教程与使用说明</title><link>https://shawpenn.qzz.io/p/cliproxyapi-%E9%83%A8%E7%BD%B2%E6%95%99%E7%A8%8B%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</link><pubDate>Tue, 12 May 2026 04:00:02 +0800</pubDate><guid>https://shawpenn.qzz.io/p/cliproxyapi-%E9%83%A8%E7%BD%B2%E6%95%99%E7%A8%8B%E4%B8%8E%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E/</guid><description>&lt;h1 id="cliproxyapi-部署教程与使用说明把-cli-ai-工具封装成统一-api-服务">CLIProxyAPI 部署教程与使用说明：把 CLI AI 工具封装成统一 API 服务
 &lt;/h1>&lt;blockquote>
 &lt;p>适用对象：想把 Gemini CLI、Claude Code、ChatGPT Codex、Antigravity 等 CLI/OAuth 工具封装成 OpenAI、Gemini、Claude、Codex 兼容 API 的用户。&lt;br>
 项目地址：&lt;a class="link" href="https://github.com/router-for-me/CLIProxyAPI" target="_blank" rel="noopener"
